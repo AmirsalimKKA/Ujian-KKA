@@ -68,14 +68,21 @@
         </div>
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label>
-          <select id="selectKelas" required
-            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl bg-white font-semibold focus:ring-2 focus:ring-[#0B7C86] focus:outline-none">
-            <option value="">Memuat daftar kelas...</option>
-          </select>
+          <div class="flex gap-2">
+            <select id="selectKelas" required
+              class="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl bg-white font-semibold focus:ring-2 focus:ring-[#0B7C86] focus:outline-none">
+              <option value="">Memuat daftar kelas...</option>
+            </select>
+            <button type="button" id="btnReloadKelas" onclick="muatDaftarKelas()" title="Muat ulang daftar kelas"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold transition">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
+          <p id="statusKelasInfo" class="text-[11px] text-slate-500 mt-1"></p>
         </div>
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-1">Token Ujian</label>
-          <input type="text" id="inputToken" required autocomplete="off" placeholder="Contoh: UJIAN2026"
+          <input type="text" id="inputToken" required autocomplete="off" placeholder="Contoh: 6UJIAN2026"
             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono font-bold uppercase focus:ring-2 focus:ring-[#0B7C86] focus:outline-none" />
         </div>
 
@@ -240,20 +247,41 @@
     }
 
     /* ============ INISIALISASI KELAS ============ */
-    (async function muatDaftarKelas() {
+    async function muatDaftarKelas() {
       const sel = $("selectKelas");
+      const btn = $("btnReloadKelas");
+      const info = $("statusKelasInfo");
+
+      sel.disabled = true;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+      sel.innerHTML = '<option value="">Memuat daftar kelas...</option>';
+      info.textContent = "Menghubungkan ke server ujian...";
+      info.className = "text-[11px] text-slate-500 mt-1";
+
       try {
         const res = await panggilServer({ action: "getInfoAwal" });
         if (res.status === "success" && Array.isArray(res.daftarKelas) && res.daftarKelas.length) {
           sel.innerHTML = '<option value="">-- Pilih Kelas --</option>' +
             res.daftarKelas.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join("");
+          info.textContent = `${res.daftarKelas.length} kelas tersedia.`;
+          info.className = "text-[11px] text-emerald-600 font-semibold mt-1";
         } else {
           sel.innerHTML = '<option value="">Daftar kelas belum diatur guru</option>';
+          info.textContent = "Guru belum mengisi DAFTAR_KELAS pada tab Pengaturan.";
+          info.className = "text-[11px] text-amber-600 font-semibold mt-1";
         }
       } catch (e) {
-        sel.innerHTML = '<option value="">Gagal memuat kelas (muat ulang halaman)</option>';
+        sel.innerHTML = '<option value="">Gagal terhubung ke server</option>';
+        info.textContent = "Periksa koneksi internet Anda lalu klik tombol muat ulang di samping.";
+        info.className = "text-[11px] text-red-600 font-semibold mt-1";
+      } finally {
+        sel.disabled = false;
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-rotate"></i>';
       }
-    })();
+    }
+    muatDaftarKelas();
 
     function dapatkanAtauBuatSesiId(nama, kelas) {
       const kunci = `sesi_ujian_${nama.toLowerCase().trim()}_${kelas.trim()}`;
@@ -340,7 +368,6 @@
       $("txtMaxCurang").textContent = state.maxCurang;
       perbaruiBadgePelanggaran();
 
-      // Coba masuk fullscreen jika didukung
       try {
         if (document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen().catch(() => {});
@@ -429,7 +456,6 @@
               class="w-full px-4 py-3 border-2 border-slate-300 rounded-xl text-sm font-semibold focus:border-[#0B7C86] focus:outline-none" />
           </div>`;
       } else {
-        // ESSAY
         wadah.innerHTML = `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
@@ -511,7 +537,7 @@
     function catatPelanggaran(alasan) {
       if (!state.sedangUjian || state.sudahSubmit) return;
       const sekarang = Date.now();
-      if (sekarang - waktuPelanggaranTerakhir < 2500) return; // debounce agar tidak ganda
+      if (sekarang - waktuPelanggaranTerakhir < 2500) return;
       waktuPelanggaranTerakhir = sekarang;
 
       state.jmlPelanggaran++;
@@ -519,7 +545,6 @@
       state.logCurang.push({ waktu: jam, alasan, tipe: "pelanggaran" });
       perbaruiBadgePelanggaran();
 
-      // Kirim catatan pelanggaran ke server di latar belakang
       panggilServer({
         action: "catatPelanggaran",
         sesiId: state.sesiId,
