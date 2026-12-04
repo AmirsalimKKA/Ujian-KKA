@@ -34,7 +34,7 @@
         </div>
         <div>
           <h1 class="font-bold text-base md:text-lg leading-tight">Ruang Ujian Terawasi</h1>
-          <p id="navSubtitle" class="text-xs text-cyan-200">Pilihan Ganda & Isian Singkat</p>
+          <p id="navSubtitle" class="text-xs text-cyan-200">Pilihan Ganda, Isian Singkat & Essay</p>
         </div>
       </div>
       <a id="btnPortalGuru" href="admin.html"
@@ -119,6 +119,16 @@
             class="w-full px-4 py-3 text-base font-semibold border-2 border-[#0B7C86] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#022050]" />
           <p class="text-xs text-slate-500">Gunakan angka saja jika jawaban berupa bilangan (contoh: <code>25000</code> atau <code>3,5</code>).</p>
         </div>
+        <div id="essayAnswerContainer" class="hidden space-y-2 bg-indigo-50/60 border border-indigo-200 rounded-xl p-4">
+          <label class="block text-sm font-bold text-indigo-950">Ketik Jawaban Essay / Uraian Anda:</label>
+          <textarea id="inputEssayAnswer" rows="6" maxlength="5000" autocomplete="off" autocorrect="off" spellcheck="false"
+            placeholder="Tuliskan penjelasan atau langkah penyelesaian Anda secara lengkap di sini..."
+            class="w-full px-4 py-3 text-base border-2 border-indigo-600 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#022050] leading-relaxed"></textarea>
+          <div class="flex justify-between text-xs text-slate-500">
+            <span>Gunakan kalimat yang jelas dan sistematis.</span>
+            <span id="essayCharCount">0 / 5000</span>
+          </div>
+        </div>
       </div>
       <div class="flex items-center justify-between pt-6 mt-6 border-t border-slate-100">
         <button id="btnPrev" onclick="gantiSoal(currentIndex - 1)"
@@ -145,6 +155,10 @@
         <h3 class="font-bold text-xs uppercase text-[#0B7C86] mb-2">Bagian II: Isian Singkat</h3>
         <div id="navGridIsian" class="grid grid-cols-5 gap-1.5"></div>
       </div>
+      <div id="navEssayWrapper" class="border-t pt-3">
+        <h3 class="font-bold text-xs uppercase text-indigo-700 mb-2">Bagian III: Essay / Uraian</h3>
+        <div id="navGridEssay" class="grid grid-cols-5 gap-1.5"></div>
+      </div>
       <div class="text-xs text-slate-500 space-y-1 border-t pt-3">
         <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Sudah dijawab</div>
         <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu-ragu</div>
@@ -156,7 +170,7 @@
     </aside>
   </main>
 
-  <!-- SELESAI (tanpa nilai) -->
+  <!-- SELESAI -->
   <main id="resultSection" class="hidden flex-1 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-slate-200 p-6 text-center space-y-4">
       <div id="resultIcon" class="text-5xl">🌟</div>
@@ -189,7 +203,7 @@
     </div>
   </div>
 
-  <!-- KONFIRMASI (tidak memakai confirm() agar tidak terbaca sebagai pindah jendela) -->
+  <!-- KONFIRMASI -->
   <div id="confirmOverlay" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white max-w-sm w-full rounded-2xl p-6 text-center space-y-4">
       <p id="confirmMessage" class="font-semibold text-slate-800"></p>
@@ -212,7 +226,7 @@
       "Kejujuranmu sama berharganya dengan kepintaranmu. Tetap semangat, juara!"
     ];
 
-    let st = null;          // data sesi yang disimpan
+    let st = null;
     let soal = [];
     let maxCurang = 5;
     let currentIndex = 0;
@@ -231,7 +245,6 @@
     const bacaSimpanan = () => { try { return JSON.parse(localStorage.getItem(KUNCI_SIMPAN)); } catch (e) { return null; } };
     const simpan = () => { try { localStorage.setItem(KUNCI_SIMPAN, JSON.stringify(st)); } catch (e) {} };
 
-    // Coba ulang otomatis (jeda acak) bila server sibuk. Aman diulang karena memakai sesiId.
     async function api(payload, opsi, coba = 0) {
       try {
         const res = await fetch(GAS_URL, Object.assign({
@@ -299,7 +312,6 @@
       btn.textContent = "Memuat Soal...";
       masukFullscreen();
 
-      // Pakai sesi lama bila orangnya sama (lanjut setelah halaman dimuat ulang)
       let lama = bacaSimpanan();
       if (!lama || lama.nama.toLowerCase() !== nama.toLowerCase() || lama.kelas !== kelas) {
         lama = { sesiId: buatId(), nama, kelas, paket: "", jawaban: {}, ragu: {}, urutan: [], jml: 0, log: [] };
@@ -309,7 +321,6 @@
         const res = await api({ action: "mulaiUjian", token, nama, kelas, sesiId: lama.sesiId });
         if (res.status !== "success") throw new Error(res.message);
 
-        // Paket berbeda = ujian baru
         if (lama.paket && lama.paket !== res.paket) {
           lama = { sesiId: buatId(), nama, kelas, paket: "", jawaban: {}, ragu: {}, urutan: [], jml: 0, log: [] };
           st = lama; simpan();
@@ -326,8 +337,9 @@
         const urutanValid = st.urutan.length === res.soal.length && st.urutan.every(id => peta.has(id));
         if (!urutanValid) {
           st.urutan = [
-            ...acakArray(res.soal.filter(s => s.tipe !== "ISIAN")),
-            ...res.soal.filter(s => s.tipe === "ISIAN")
+            ...acakArray(res.soal.filter(s => s.tipe === "PG")),
+            ...res.soal.filter(s => s.tipe === "ISIAN"),
+            ...res.soal.filter(s => s.tipe === "ESSAY")
           ].map(s => s.id);
         }
         soal = st.urutan.map(id => peta.get(id));
@@ -385,19 +397,36 @@
     function tampilkanSoal(index) {
       currentIndex = index;
       const s = soal[index];
-      const isIsian = s.tipe === "ISIAN";
-      $("badgeTipeSoal").textContent = isIsian ? "Isian Singkat" : "Pilihan Ganda";
-      $("badgeTipeSoal").className = `px-3 py-1 rounded-full text-white text-xs font-bold ${isIsian ? "bg-[#0B7C86]" : "bg-[#022050]"}`;
+      const tipe = s.tipe;
+      const isIsian = tipe === "ISIAN";
+      const isEssay = tipe === "ESSAY";
+
+      $("badgeTipeSoal").textContent = isEssay ? "Essay / Uraian" : (isIsian ? "Isian Singkat" : "Pilihan Ganda");
+      $("badgeTipeSoal").className = `px-3 py-1 rounded-full text-white text-xs font-bold ${
+        isEssay ? "bg-indigo-700" : (isIsian ? "bg-[#0B7C86]" : "bg-[#022050]")
+      }`;
       $("currentIndexText").textContent = index + 1;
       $("questionBody").innerHTML = s.pertanyaan;
       $("checkRagu").checked = !!st.ragu[s.id];
 
       const opt = $("optionsContainer");
       $("shortAnswerContainer").classList.toggle("hidden", !isIsian);
-      opt.classList.toggle("hidden", isIsian);
+      $("essayAnswerContainer").classList.toggle("hidden", !isEssay);
+      opt.classList.toggle("hidden", isIsian || isEssay);
       opt.innerHTML = "";
 
-      if (isIsian) {
+      if (isEssay) {
+        const ta = $("inputEssayAnswer");
+        ta.value = st.jawaban[s.id] || "";
+        $("essayCharCount").textContent = `${ta.value.length} / 5000`;
+        ta.oninput = () => {
+          if (ta.value.trim()) st.jawaban[s.id] = ta.value;
+          else delete st.jawaban[s.id];
+          $("essayCharCount").textContent = `${ta.value.length} / 5000`;
+          simpan();
+          renderNavigasi();
+        };
+      } else if (isIsian) {
         const inp = $("inputShortAnswer");
         inp.value = st.jawaban[s.id] || "";
         inp.oninput = () => {
@@ -441,10 +470,11 @@
     }
 
     function renderNavigasi() {
-      const gridPG = $("navGridPG"), gridIsian = $("navGridIsian");
+      const gridPG = $("navGridPG"), gridIsian = $("navGridIsian"), gridEssay = $("navGridEssay");
       gridPG.innerHTML = "";
       gridIsian.innerHTML = "";
-      let pg = 0, isian = 0;
+      gridEssay.innerHTML = "";
+      let pg = 0, isian = 0, essay = 0;
       soal.forEach((s, idx) => {
         let warna = "bg-slate-200 text-slate-700";
         if (st.ragu[s.id]) warna = "bg-amber-400 text-slate-900";
@@ -453,11 +483,13 @@
         btn.type = "button";
         btn.className = `py-1.5 rounded-lg text-xs font-bold ${warna} ${idx === currentIndex ? "ring-2 ring-[#022050] ring-offset-1" : ""}`;
         btn.onclick = () => tampilkanSoal(idx);
-        if (s.tipe === "ISIAN") { btn.textContent = ++isian; gridIsian.appendChild(btn); }
+        if (s.tipe === "ESSAY") { btn.textContent = ++essay; gridEssay.appendChild(btn); }
+        else if (s.tipe === "ISIAN") { btn.textContent = ++isian; gridIsian.appendChild(btn); }
         else { btn.textContent = ++pg; gridPG.appendChild(btn); }
       });
       $("navPGWrapper").classList.toggle("hidden", !pg);
       $("navIsianWrapper").classList.toggle("hidden", !isian);
+      $("navEssayWrapper").classList.toggle("hidden", !essay);
     }
 
     /* ================= SENSOR ANTI-CURANG ================= */
@@ -468,7 +500,6 @@
         .catch(() => {});
     }
 
-    // tipe "pelanggaran" dihitung; "catatan" hanya dilaporkan ke guru
     function catat(alasan, tipe) {
       if (!examActive) return;
       const jenis = tipe || "pelanggaran";
@@ -518,7 +549,6 @@
       if (examActive) catat(`Kembali setelah ${Math.round((Date.now() - waktuPergi) / 1000)} detik di luar ujian`, "catatan");
     }
 
-    // Pelanggaran langsung (tombol, tempel, dll.) dengan jeda agar tidak dobel
     function langsung(alasan) {
       if (!examActive || Date.now() < siapAwasi || Date.now() - waktuTerakhirLangsung < 2000) return;
       waktuTerakhirLangsung = Date.now();
@@ -532,10 +562,9 @@
       cekUkuran();
     }
 
-    // Layar terbagi, panel samping AI, atau jendela yang diperkecil
     function cekUkuran() {
       if (!examActive || !ukuranAwal) return;
-      const mengetik = document.activeElement && document.activeElement.id === "inputShortAnswer"; // papan ketik HP
+      const mengetik = document.activeElement && ["inputShortAnswer", "inputEssayAnswer"].includes(document.activeElement.id);
       const w = window.innerWidth, h = window.innerHeight;
       if ((w > h) !== (ukuranAwal.w > ukuranAwal.h) && "ontouchstart" in window && !mengetik) {
         const diputar = Math.abs(w - ukuranAwal.h) < ukuranAwal.h * 0.2;
@@ -572,11 +601,13 @@
       e.preventDefault();
       langsung(`Mencoba ${{ copy: "menyalin", cut: "memotong", paste: "menempel", drop: "menyeret" }[jenis]} teks`);
     }));
-    $("inputShortAnswer").addEventListener("beforeinput", e => {
-      if (examActive && ["insertFromPaste", "insertFromDrop"].includes(e.inputType)) {
-        e.preventDefault();
-        langsung("Mencoba menempel jawaban");
-      }
+    ["inputShortAnswer", "inputEssayAnswer"].forEach(id => {
+      $(id).addEventListener("beforeinput", e => {
+        if (examActive && ["insertFromPaste", "insertFromDrop"].includes(e.inputType)) {
+          e.preventDefault();
+          langsung("Mencoba menempel jawaban");
+        }
+      });
     });
     document.addEventListener("contextmenu", e => { if (examActive) e.preventDefault(); });
 
@@ -596,7 +627,6 @@
       if (e.key === "PrintScreen") langsung("Mengambil tangkapan layar");
     });
 
-    // Elemen asing yang disisipkan ekstensi (mis. asisten AI): dicatat sebagai indikasi
     let sudahCatatEkstensi = false;
     const pengamat = new MutationObserver(daftar => {
       if (!examActive || sudahCatatEkstensi) return;
