@@ -57,7 +57,7 @@
     <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
       <div class="bg-[#022050] p-6 text-white">
         <h2 class="text-xl font-bold">Login Ruang Guru</h2>
-        <p class="text-xs text-cyan-200 mt-1">Kelola token ujian, bank soal Word, nilai, dan koreksi uraian.</p>
+        <p class="text-xs text-cyan-200 mt-1">Kelola token ujian, bank soal Word, nilai, dan analisis jawaban.</p>
       </div>
       <form id="formLoginGuru" class="p-6 space-y-4">
         <div>
@@ -126,7 +126,7 @@
       </button>
       <button type="button" onclick="pilihTab('tabNilai')" id="btn-tabNilai"
         class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
-        <i class="fa-solid fa-table-list mr-1.5"></i> 4. Matriks Nilai & Analisis TP
+        <i class="fa-solid fa-table-list mr-1.5"></i> 4. Matriks Nilai & Analisis Soal
       </button>
       <button type="button" onclick="pilihTab('tabSesi')" id="btn-tabSesi"
         class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
@@ -161,7 +161,6 @@
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Daftar Kelas (Pisahkan dengan koma)</label>
             <input type="text" id="cfgDaftarKelas" required placeholder="Contoh: 6, 5 atau 6A, 6B, 5A"
               class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-semibold focus:ring-2 focus:ring-[#0B7C86] focus:outline-none" />
-            <p class="text-[11px] text-slate-500 mt-1">Daftar kelas ini akan muncul pada pilihan dropdown halaman masuk siswa.</p>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Durasi Ujian (Menit)</label>
@@ -208,11 +207,9 @@
     <!-- ================= TAB 2: UNGGAH SOAL WORD & BANK SOAL ================= -->
     <section id="tabUploadSoal" class="tab-content hidden space-y-5">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-bold text-[#022050]">Unggah Soal dari Dokumen Word (.docx)</h3>
-            <p class="text-xs text-slate-500">Mendukung soal Pilihan Ganda, Isian Singkat, Essay/Uraian, gambar tertanam, tabel, dan rumus LaTeX.</p>
-          </div>
+        <div>
+          <h3 class="text-lg font-bold text-[#022050]">Unggah Soal dari Dokumen Word (.docx)</h3>
+          <p class="text-xs text-slate-500">Mendukung soal Pilihan Ganda, Isian Singkat, Essay/Uraian, gambar tertanam, tabel, dan rumus LaTeX.</p>
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2">
@@ -275,7 +272,6 @@ Jelaskan cara kerja perulangan!
           </div>
         </div>
 
-        <!-- PRATINJAU HASIL PARSING WORD -->
         <div id="areaPratinjauWord" class="hidden space-y-3 pt-3 border-t">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="infoJumlahParsed" class="text-sm font-bold text-emerald-700"></span>
@@ -333,40 +329,67 @@ Jelaskan cara kerja perulangan!
       <div id="wadahKoreksiSiswa" class="space-y-4"></div>
     </section>
 
-    <!-- ================= TAB 4: MATRIKS NILAI & ANALISIS TP ================= -->
-    <section id="tabNilai" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="text-lg font-bold text-[#022050]">Matriks Nilai Siswa (<span id="txtJumlahSiswa">0</span> siswa)</h3>
-          <p class="text-xs text-slate-500">Nilai akhir dihitung proporsional skala 100 dari PG, Isian, dan Essay.</p>
+    <!-- ================= TAB 4: MATRIKS NILAI & ANALISIS BUTIR SOAL ================= -->
+    <section id="tabNilai" class="tab-content hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-[#022050]">Matriks Nilai Siswa (<span id="txtJumlahSiswa">0</span> siswa)</h3>
+            <p class="text-xs text-slate-500">Klik <b>Detail Jawaban</b> untuk melihat jawaban PG, Isian, dan Essay tiap siswa, atau klik angka <b>Pelanggaran</b> untuk melihat log aktivitas.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="hapusHasilTerpilih()"
+              class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
+              <i class="fa-solid fa-trash mr-1"></i> Hapus Hasil & Sesi Terpilih
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="hapusHasilTerpilih()"
-            class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
-            <i class="fa-solid fa-trash mr-1"></i> Hapus Hasil & Sesi Terpilih
-          </button>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-2.5 w-8"><input type="checkbox" id="chkAllHasil" onclick="toggleSemuaHasil(this.checked)" /></th>
+                <th class="p-2.5">Nama Siswa</th>
+                <th class="p-2.5">Kelas</th>
+                <th class="p-2.5">Paket</th>
+                <th class="p-2.5 text-center">PG</th>
+                <th class="p-2.5 text-center">Isian</th>
+                <th class="p-2.5 text-center">Essay</th>
+                <th class="p-2.5 text-center">Nilai Akhir</th>
+                <th class="p-2.5 text-center">Log Pelanggaran</th>
+                <th class="p-2.5">Capaian TP</th>
+                <th class="p-2.5 text-right">Lembar Jawaban</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyHasilUjian" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b">
-              <th class="p-2.5 w-8"><input type="checkbox" id="chkAllHasil" onclick="toggleSemuaHasil(this.checked)" /></th>
-              <th class="p-2.5">Waktu</th>
-              <th class="p-2.5">Nama Siswa</th>
-              <th class="p-2.5">Kelas</th>
-              <th class="p-2.5">Paket</th>
-              <th class="p-2.5 text-center">PG</th>
-              <th class="p-2.5 text-center">Isian</th>
-              <th class="p-2.5 text-center">Essay</th>
-              <th class="p-2.5 text-center">Nilai Akhir</th>
-              <th class="p-2.5 text-center">Pelanggaran</th>
-              <th class="p-2.5">Capaian Tujuan Pembelajaran (TP)</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyHasilUjian" class="divide-y divide-slate-100"></tbody>
-        </table>
+      <!-- ANALISIS BUTIR SOAL KELAS (PG, ISIAN, ESSAY) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-[#022050]">Analisis Butir Soal Kelas (PG, Isian & Essay)</h3>
+          <p class="text-xs text-slate-500">Rekap tingkat ketuntasan dan kesukaran setiap nomor soal berdasarkan seluruh siswa yang telah mengumpulkan.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-2.5">No</th>
+                <th class="p-2.5">Tipe</th>
+                <th class="p-2.5">Kelas</th>
+                <th class="p-2.5">TP</th>
+                <th class="p-2.5">Cuplikan Pertanyaan</th>
+                <th class="p-2.5 text-center">Penjawab</th>
+                <th class="p-2.5 text-center">Rata-rata Capaian</th>
+                <th class="p-2.5 text-center">Kategori Soal</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAnalisisButir" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -375,7 +398,7 @@ Jelaskan cara kerja perulangan!
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="text-lg font-bold text-[#022050]">Pantau Sesi Aktif & Log Pelanggaran</h3>
-          <p class="text-xs text-slate-500">Gunakan tombol <b>Reset Sesi</b> jika siswa berpindah perangkat atau browser terkunci.</p>
+          <p class="text-xs text-slate-500">Menampilkan catatan perpindahan tab browser, aplikasi di luar browser, dan durasi siswa meninggalkan layar ujian.</p>
         </div>
         <button type="button" onclick="muatDaftarSesi()"
           class="px-3.5 py-2 rounded-xl bg-[#022050] hover:bg-[#0B7C86] text-white text-xs font-bold">
@@ -448,6 +471,38 @@ Jelaskan cara kerja perulangan!
     </section>
 
   </main>
+
+  <!-- MODAL DETAIL JAWABAN SISWA (PG, ISIAN, ESSAY) -->
+  <div id="modalDetailSiswa" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-4xl w-full max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-[#022050] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="judulModalDetailSiswa" class="font-bold text-base">Detail Lembar Jawaban Siswa</h3>
+          <p id="subModalDetailSiswa" class="text-xs text-cyan-200"></p>
+        </div>
+        <button type="button" onclick="$('modalDetailSiswa').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="isiModalDetailSiswa" class="p-6 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL LOG PELANGGARAN SISWA -->
+  <div id="modalLogPelanggaran" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full max-h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-red-700 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 id="judulModalLog" class="font-bold text-sm">Riwayat Pengawasan & Pelanggaran</h3>
+          <p id="subModalLog" class="text-[11px] text-red-100"></p>
+        </div>
+        <button type="button" onclick="$('modalLogPelanggaran').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="isiModalLog" class="p-5 overflow-y-auto space-y-2 text-xs"></div>
+    </div>
+  </div>
 
   <!-- MODAL GANTI PASSWORD -->
   <div id="modalGantiPass" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
@@ -629,7 +684,6 @@ Jelaskan cara kerja perulangan!
       dashData = res;
       const cfg = res.pengaturan || {};
 
-      // Isi form & info ringkas pengaturan
       $("cfgToken").value = cfg.TOKEN_UJIAN || "";
       $("cfgPaketAktif").value = cfg.PAKET_AKTIF || "";
       $("cfgDaftarKelas").value = cfg.DAFTAR_KELAS || "";
@@ -644,7 +698,6 @@ Jelaskan cara kerja perulangan!
       $("infoKelasAktif").textContent = cfg.DAFTAR_KELAS || "-";
       if (!$("uploadPaket").value) $("uploadPaket").value = cfg.PAKET_AKTIF || "PH_1";
 
-      // Isi dropdown kelas upload soal
       const kelasArr = String(cfg.DAFTAR_KELAS || "").split(/[,;\n]+/).map(k => k.trim()).filter(Boolean);
       $("uploadKelas").innerHTML = '<option value="ALL">Semua Kelas (ALL)</option>' +
         kelasArr.map(k => `<option value="${escapeHtml(k)}">Khusus Kelas ${escapeHtml(k)}</option>`).join("");
@@ -652,6 +705,7 @@ Jelaskan cara kerja perulangan!
       renderTabelBankSoal();
       renderKoreksiIsianEssay();
       renderTabelHasilUjian();
+      renderAnalisisButirSoal();
       if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
     }
 
@@ -694,7 +748,7 @@ Jelaskan cara kerja perulangan!
 
       $("areaPratinjauWord").classList.remove("hidden");
       $("infoJumlahParsed").textContent = `Ditemukan ${parsedSoalList.length} butir soal siap unggah.`;
-      $("listPratinjauWord").innerHTML = parsedSoalList.map((s, i) => `
+      $("listPratinjauWord").innerHTML = parsedSoalList.map(s => `
         <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 text-xs space-y-1">
           <div class="flex flex-wrap items-center gap-2 font-bold">
             <span class="px-2 py-0.5 rounded bg-[#022050] text-white">No. ${escapeHtml(s.noLabel)}</span>
@@ -911,34 +965,170 @@ Jelaskan cara kerja perulangan!
       }
     }
 
-    /* ============ MATRIKS NILAI & EKSPOR EXCEL ============ */
+    /* ============ MATRIKS NILAI, DETAIL JAWABAN & ANALISIS BUTIR ============ */
     function renderTabelHasilUjian() {
       const list = dashData.hasilUjian || [];
       $("txtJumlahSiswa").textContent = list.length;
-      $("tbodyHasilUjian").innerHTML = list.map(item => {
+      $("tbodyHasilUjian").innerHTML = list.map((item, idx) => {
         const r = item.data;
         const tpObj = JSON.parse(r[10] || "{}");
+        const jmlPelanggaran = Number(r[8]) || 0;
         const badgeTP = Object.keys(tpObj).map(k => {
           const persen = tpObj[k].maks > 0 ? Math.round((tpObj[k].poin / tpObj[k].maks) * 100) : 0;
           const warna = persen >= 75 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800";
           return `<span class="inline-block px-1.5 py-0.5 rounded mr-1 mb-0.5 font-semibold ${warna}">${escapeHtml(k)}: ${persen}%</span>`;
         }).join("");
 
+        const btnLog = jmlPelanggaran > 0
+          ? `<button type="button" onclick="lihatLogPelanggaran(${idx})" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold transition">${jmlPelanggaran}x (Lihat Log)</button>`
+          : `<button type="button" onclick="lihatLogPelanggaran(${idx})" class="px-2 py-0.5 rounded bg-slate-100 text-slate-500">0x</button>`;
+
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5"><input type="checkbox" class="chk-hasil" data-baris="${item.sheetRow}" data-nama="${escapeHtml(r[1])}" data-kelas="${escapeHtml(r[2])}" /></td>
-            <td class="p-2.5 text-slate-500">${new Date(r[0]).toLocaleString("id-ID")}</td>
-            <td class="p-2.5 font-bold text-[#022050]">${escapeHtml(r[1])}</td>
+            <td class="p-2.5 font-bold text-[#022050]">${escapeHtml(r[1])}<div class="text-[10px] font-normal text-slate-400">${new Date(r[0]).toLocaleString("id-ID")}</div></td>
             <td class="p-2.5">${escapeHtml(r[2])}</td>
             <td class="p-2.5 font-bold">${escapeHtml(r[3])}</td>
             <td class="p-2.5 text-center">${escapeHtml(r[4])}</td>
             <td class="p-2.5 text-center">${escapeHtml(r[5])}</td>
             <td class="p-2.5 text-center">${escapeHtml(r[6])}</td>
             <td class="p-2.5 text-center font-extrabold text-sm text-emerald-700">${escapeHtml(r[7])}</td>
-            <td class="p-2.5 text-center">${Number(r[8]) > 0 ? `<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">${r[8]}x</span>` : "0"}</td>
+            <td class="p-2.5 text-center">${btnLog}</td>
             <td class="p-2.5">${badgeTP || "-"}</td>
+            <td class="p-2.5 text-right">
+              <button type="button" onclick="lihatDetailSiswa(${idx})" class="px-3 py-1.5 rounded-lg bg-[#022050] hover:bg-[#0B7C86] text-white font-bold transition">
+                <i class="fa-solid fa-eye mr-1"></i> Detail Jawaban
+              </button>
+            </td>
           </tr>`;
       }).join("") || '<tr><td colspan="11" class="p-4 text-center text-slate-400">Belum ada hasil ujian pada filter ini.</td></tr>';
+    }
+
+    function lihatDetailSiswa(idx) {
+      const item = (dashData.hasilUjian || [])[idx];
+      if (!item) return;
+      const r = item.data;
+      const jawabanMap = JSON.parse(r[11] || "{}");
+      const skorButirMap = JSON.parse(r[12] || "{}");
+      const soalPaket = (dashData.bankSoal || []).filter(s => {
+        const pCocok = String(s[1]).trim() === String(r[3]).trim();
+        const kSoal = String(s[13] || "ALL").trim();
+        return pCocok && (kSoal === "ALL" || kSoal === "" || kSoal === String(r[2]).trim());
+      });
+
+      $("judulModalDetailSiswa").textContent = `Lembar Jawaban: ${r[1]} (Kelas ${r[2]})`;
+      $("subModalDetailSiswa").textContent = `Paket ${r[3]} • PG: ${r[4]} | Isian: ${r[5]} | Essay: ${r[6]} | Nilai Akhir: ${r[7]}`;
+
+      $("isiModalDetailSiswa").innerHTML = soalPaket.map((s, i) => {
+        const qId = String(s[0]);
+        const tipe = String(s[2]).toUpperCase();
+        const skorMaks = Number(s[12]) || 1;
+        const skorSiswa = skorButirMap[qId] !== undefined ? Number(skorButirMap[qId]) : 0;
+        const jwbSiswa = jawabanMap[qId] || "(Tidak dijawab)";
+        const kunci = String(s[11] || "-");
+
+        let statusBadge = "";
+        if (tipe === "PG") {
+          statusBadge = skorSiswa > 0
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">BENAR (+1)</span>'
+            : '<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">SALAH (0)</span>';
+        } else {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">Skor: ${skorSiswa} / ${skorMaks}</span>`;
+        }
+
+        const jwbTampil = tipe === "ESSAY" ? sorotKataKunci(jwbSiswa, kunci) : escapeHtml(jwbSiswa);
+        return `
+          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#022050] text-white font-bold">No. ${escapeHtml(s[3] || (i + 1))}</span>
+                <span class="px-2 py-0.5 rounded bg-white border font-bold text-slate-700">${escapeHtml(tipe)}</span>
+                <span class="text-slate-500 font-semibold">TP: ${escapeHtml(s[4])}</span>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="preview-html bg-white p-2.5 rounded-lg border text-slate-800">${s[6]}</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div class="p-2.5 rounded-lg bg-white border">
+                <div class="text-[10px] font-bold text-slate-500 uppercase mb-0.5">Jawaban Siswa:</div>
+                <div class="font-semibold text-slate-900 whitespace-pre-wrap">${jwbTampil}</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200">
+                <div class="text-[10px] font-bold text-emerald-800 uppercase mb-0.5">Kunci / Rubrik Penilaian:</div>
+                <div class="font-mono font-bold text-emerald-900 whitespace-pre-wrap">${escapeHtml(kunci)}</div>
+              </div>
+            </div>
+          </div>`;
+      }).join("") || '<p class="text-center text-slate-400 py-6">Data butir soal untuk paket ini tidak ditemukan di Bank Soal.</p>';
+
+      $("modalDetailSiswa").classList.remove("hidden");
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+    }
+
+    function lihatLogPelanggaran(idx) {
+      const item = (dashData.hasilUjian || [])[idx];
+      if (!item) return;
+      const r = item.data;
+      const logs = JSON.parse(r[9] || "[]");
+
+      $("judulModalLog").textContent = `Log Pengawasan: ${r[1]} (Kelas ${r[2]})`;
+      $("subModalLog").textContent = `Total Pelanggaran Tercatat: ${r[8]} kali`;
+
+      $("isiModalLog").innerHTML = logs.length ? logs.map((l, i) => `
+        <div class="p-3 rounded-xl border ${l.tipe === "catatan" ? "bg-amber-50 border-amber-200" : "bg-red-50 border-red-200"} flex items-start gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-white border font-mono font-bold text-slate-700 shrink-0">${escapeHtml(l.waktu || "-")}</span>
+          <div class="text-slate-800 font-semibold">${i + 1}. ${escapeHtml(l.alasan || "-")}</div>
+        </div>
+      `).join("") : '<p class="text-center text-emerald-700 font-semibold py-4">Tidak ada pelanggaran tercatat. Siswa mengerjakan dengan tertib.</p>';
+
+      $("modalLogPelanggaran").classList.remove("hidden");
+    }
+
+    function renderAnalisisButirSoal() {
+      const soalList = dashData.bankSoal || [];
+      const hasilList = dashData.hasilUjian || [];
+      const tbody = $("tbodyAnalisisButir");
+
+      if (!soalList.length || !hasilList.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum cukup data siswa untuk menampilkan analisis butir soal.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = soalList.map(s => {
+        const qId = String(s[0]);
+        const tipe = String(s[2]).toUpperCase();
+        const skorMaks = Number(s[12]) || 1;
+        let penjawab = 0;
+        let totalSkor = 0;
+
+        hasilList.forEach(item => {
+          const skorMap = JSON.parse(item.data[12] || "{}");
+          if (skorMap[qId] !== undefined) {
+            penjawab++;
+            totalSkor += Number(skorMap[qId]) || 0;
+          }
+        });
+
+        const persen = penjawab > 0 ? Math.round((totalSkor / (penjawab * skorMaks)) * 100) : 0;
+        let kategori = '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500">Belum ada</span>';
+        if (penjawab > 0) {
+          if (persen >= 75) kategori = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Mudah / Tuntas</span>';
+          else if (persen >= 40) kategori = '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Sedang</span>';
+          else kategori = '<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">Sukar (Perlu Remedial)</span>';
+        }
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-bold">${escapeHtml(s[3])}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${escapeHtml(tipe)}</span></td>
+            <td class="p-2.5">${escapeHtml(s[13] || "ALL")}</td>
+            <td class="p-2.5 font-semibold">${escapeHtml(s[4])}</td>
+            <td class="p-2.5 max-w-md truncate">${escapeHtml(String(s[6]).replace(/<[^>]+>/g, " "))}</td>
+            <td class="p-2.5 text-center font-semibold">${penjawab} siswa</td>
+            <td class="p-2.5 text-center font-extrabold text-[#022050]">${penjawab > 0 ? persen + "%" : "-"}</td>
+            <td class="p-2.5 text-center">${kategori}</td>
+          </tr>`;
+      }).join("");
     }
 
     function toggleSemuaHasil(checked) {
@@ -961,6 +1151,7 @@ Jelaskan cara kerja perulangan!
       if (!list.length) return alert("Belum ada data nilai untuk diunduh.");
       const rows = list.map((item, idx) => {
         const r = item.data;
+        const logs = JSON.parse(r[9] || "[]").map(l => `[${l.waktu}] ${l.alasan}`).join("; ");
         return {
           No: idx + 1,
           Waktu: new Date(r[0]).toLocaleString("id-ID"),
@@ -971,7 +1162,8 @@ Jelaskan cara kerja perulangan!
           Skor_Isian: r[5],
           Skor_Essay: r[6],
           Nilai_Akhir: r[7],
-          Pelanggaran: r[8]
+          Jumlah_Pelanggaran: r[8],
+          Rincian_Log_Pelanggaran: logs
         };
       });
       const ws = XLSX.utils.json_to_sheet(rows);
@@ -991,7 +1183,7 @@ Jelaskan cara kerja perulangan!
           <td class="p-2.5 font-bold">${escapeHtml(s.paket)}</td>
           <td class="p-2.5"><span class="px-2 py-0.5 rounded font-bold ${s.status === "SELESAI" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${escapeHtml(s.status)}</span></td>
           <td class="p-2.5 text-center font-bold ${s.pelanggaran > 0 ? "text-red-600" : ""}">${s.pelanggaran}x</td>
-          <td class="p-2.5 max-w-md text-[11px] text-slate-600">${(s.log || []).slice(-3).map(l => `[${escapeHtml(l.waktu)}] ${escapeHtml(l.alasan)}`).join(" • ") || "-"}</td>
+          <td class="p-2.5 max-w-md text-[11px] text-slate-600">${(s.log || []).slice(-4).map(l => `[${escapeHtml(l.waktu)}] ${escapeHtml(l.alasan)}`).join(" • ") || "-"}</td>
           <td class="p-2.5 text-right">
             <button type="button" onclick="resetSesiSiswa('${escapeHtml(s.sesiId)}')" class="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-bold">Reset Sesi</button>
           </td>
