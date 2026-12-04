@@ -98,7 +98,7 @@
           <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Tata Tertib Ujian:</p>
           <ul class="list-disc pl-4 space-y-0.5 text-[11px]">
             <li>Dilarang membuka tab lain, aplikasi lain, atau keluar dari layar ujian.</li>
-            <li>Pelanggaran tercatat otomatis dan ujian akan terkumpul otomatis jika melebihi batas.</li>
+            <li>Jenis aktivitas keluar layar dan durasi detiknya tercatat otomatis oleh sistem.</li>
           </ul>
         </div>
 
@@ -236,6 +236,7 @@
     let indexAktif = 0;
     let timerInterval = null;
     let waktuPelanggaranTerakhir = 0;
+    let waktuKeluarMs = 0;
 
     function escapeHtml(str) {
       return String(str == null ? "" : str)
@@ -507,7 +508,7 @@
       renderGridNomor();
     }
 
-    /* ============ TIMER & PENGAWASAN ============ */
+    /* ============ TIMER & PENGAWASAN AKTIVITAS KELUAR LAYAR ============ */
     function mulaiTimer() {
       if (timerInterval) clearInterval(timerInterval);
       const renderWaktu = () => {
@@ -546,8 +547,9 @@
     function catatPelanggaran(alasan) {
       if (!state.sedangUjian || state.sudahSubmit) return;
       const sekarang = Date.now();
-      if (sekarang - waktuPelanggaranTerakhir < 2500) return;
+      if (sekarang - waktuPelanggaranTerakhir < 2000) return;
       waktuPelanggaranTerakhir = sekarang;
+      if (!waktuKeluarMs) waktuKeluarMs = sekarang;
 
       state.jmlPelanggaran++;
       const jam = new Date().toLocaleTimeString("id-ID", { hour12: false });
@@ -569,8 +571,25 @@
       }
     }
 
+    function catatKembaliKeUjian() {
+      if (!state.sedangUjian || state.sudahSubmit || !waktuKeluarMs) return;
+      const durasiDetik = Math.max(1, Math.round((Date.now() - waktuKeluarMs) / 1000));
+      waktuKeluarMs = 0;
+      const terakhir = state.logCurang[state.logCurang.length - 1];
+      if (terakhir && !terakhir.alasan.includes("Durasi di luar:")) {
+        terakhir.alasan += ` (Durasi di luar: ${durasiDetik} detik)`;
+        panggilServer({
+          action: "catatPelanggaran",
+          sesiId: state.sesiId,
+          jmlPelanggaran: state.jmlPelanggaran,
+          logCurang: state.logCurang
+        }).catch(() => {});
+      }
+    }
+
     function tutupModalPeringatan() {
       $("modalPeringatan").classList.add("hidden");
+      catatKembaliKeUjian();
       try {
         if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
@@ -580,10 +599,30 @@
 
     function aktifkanPengawasan() {
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) catatPelanggaran("Meninggalkan tab / meminimalkan layar ujian");
+        if (document.hidden) {
+          catatPelanggaran("Membuka tab browser lain / meminimalkan layar ujian");
+        } else {
+          catatKembaliKeUjian();
+        }
       });
       window.addEventListener("blur", () => {
-        catatPelanggaran("Berpindah ke jendela atau aplikasi lain");
+        if (!document.hidden) {
+          catatPelanggaran("Membuka aplikasi lain / jendela mengambang / split-screen di luar browser");
+        }
+      });
+      window.addEventListener("focus", () => {
+        catatKembaliKeUjian();
+      });
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && state.sedangUjian && !state.sudahSubmit) {
+          catatPelanggaran("Keluar dari mode layar penuh (Fullscreen)");
+        }
+      });
+      document.addEventListener("keydown", e => {
+        if (!state.sedangUjian) return;
+        if (e.altKey || e.metaKey || e.key === "PrintScreen" || e.key === "F12") {
+          catatPelanggaran(`Menekan tombol pintasan sistem (${e.key})`);
+        }
       });
       document.addEventListener("contextmenu", e => {
         if (state.sedangUjian) e.preventDefault();
@@ -610,6 +649,7 @@
 
     function kumpulkanUjianOtomatis(alasan) {
       if (state.sudahSubmit) return;
+      catatKembaliKeUjian();
       state.logCurang.push({
         waktu: new Date().toLocaleTimeString("id-ID", { hour12: false }),
         alasan: `Auto-submit: ${alasan}`,
@@ -620,6 +660,7 @@
 
     async function kirimJawabanFinal() {
       if (state.sudahSubmit) return;
+      catatKembaliKeUjian();
       state.sudahSubmit = true;
       state.sedangUjian = false;
       if (timerInterval) clearInterval(timerInterval);
