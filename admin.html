@@ -30,7 +30,7 @@
         </div>
         <div>
           <h1 class="font-bold text-lg leading-tight">Dashboard Guru & Matriks Analisis</h1>
-          <p id="infoAkun" class="text-xs text-cyan-200">Multi-Kelas • PG & Isian Singkat • Export Excel Analisis</p>
+          <p id="infoAkun" class="text-xs text-cyan-200">Multi-Kelas • PG, Isian & Essay • Export Excel Analisis</p>
         </div>
       </div>
       <div id="adminNavControls" class="hidden flex items-center gap-2">
@@ -83,7 +83,7 @@
       <button onclick="bukaTab('tabMatriks')" id="btn-tabMatriks" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold bg-[#022050] text-white">
         <i class="fa-solid fa-table-cells mr-1.5"></i>Matriks & Nilai</button>
       <button onclick="bukaTab('tabKoreksiIsian')" id="btn-tabKoreksiIsian" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100">
-        <i class="fa-solid fa-pen-to-square mr-1.5"></i>Koreksi Isian</button>
+        <i class="fa-solid fa-pen-to-square mr-1.5"></i>Koreksi Isian & Essay</button>
       <button onclick="bukaTab('tabSesi')" id="btn-tabSesi" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100">
         <i class="fa-solid fa-users-viewfinder mr-1.5"></i>Sesi Siswa</button>
       <button onclick="bukaTab('tabUploadWord')" id="btn-tabUploadWord" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100">
@@ -106,7 +106,7 @@
         </div>
         <div class="flex items-center gap-1.5">
           <label class="text-xs font-bold text-slate-600 uppercase">Filter Kelas:</label>
-          <select id="filterKelasSelect" onchange="renderSemuaAnalisis()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold bg-white">
+          <select id="filterKelasSelect" onchange="renderSemuaAnalisis(); renderBank();" class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold bg-white">
             <option value="ALL">Semua Kelas</option>
           </select>
         </div>
@@ -148,8 +148,8 @@
     <!-- TAB KOREKSI -->
     <section id="tabKoreksiIsian" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-        <h3 class="font-bold text-base text-[#022050]">Koreksi Skor Isian Singkat</h3>
-        <p class="text-xs text-slate-500">Jawaban yang sama persis dengan kunci otomatis mendapat skor penuh. Klik angka untuk menyesuaikan skor, lalu tekan Simpan.</p>
+        <h3 class="font-bold text-base text-[#022050]">Koreksi Skor Isian Singkat & Essay</h3>
+        <p class="text-xs text-slate-500">Jawaban isian singkat yang sama persis dengan kunci otomatis mendapat skor penuh. Untuk Essay maupun Isian, klik angka skor untuk menyesuaikan nilai, lalu tekan Simpan.</p>
       </div>
       <div id="containerKoreksiIsian" class="space-y-4"></div>
     </section>
@@ -179,6 +179,12 @@
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4 h-fit">
           <h3 class="font-bold text-base text-[#022050]">Unggah File Soal Word (.docx)</h3>
           <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Untuk Kelas</label>
+            <select id="uploadKelasSelect" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-bold bg-white">
+              <option value="ALL">Semua Kelas</option>
+            </select>
+          </div>
+          <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Nama Paket Soal</label>
             <input type="text" id="uploadPaketNama" value="PH_1" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono font-bold" />
           </div>
@@ -188,7 +194,7 @@
               class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-[#022050] file:text-white hover:file:bg-[#0B7C86]" />
           </div>
           <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-            <input type="checkbox" id="checkHapusLama" checked class="rounded" /> Timpa soal lama pada paket ini
+            <input type="checkbox" id="checkHapusLama" checked class="rounded" /> Timpa soal lama pada paket & kelas ini
           </label>
           <button id="btnSimpanBankSoal" onclick="kirimSoalKeServer()" disabled
             class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-sm shadow">
@@ -209,12 +215,18 @@
 [ISIAN] Harga 3 buku Rp12.000. Harga 5 buku adalah...
 [KUNCI] 20000
 [SKOR_MAKS] 5
+===
+[ESSAY] Jelaskan proses terjadinya siklus air secara singkat!
+[SKOR_MAKS] 10
 ===</pre>
-            <p class="text-[11px] text-slate-500">Nomor urut dibuat otomatis. Gambar & tabel langsung terbaca. [SKOR_MAKS] opsional (bawaan 5).</p>
+            <p class="text-[11px] text-slate-500">Gunakan <code>[SOAL]</code> untuk PG, <code>[ISIAN]</code> untuk isian singkat, dan <code>[ESSAY]</code> untuk uraian. Skor bobot akhir otomatis disesuaikan menjadi 100.</p>
           </div>
         </div>
         <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-          <h3 class="font-bold text-base text-[#022050] mb-3">Pratinjau Soal dari Word</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-base text-[#022050]">Pratinjau Soal dari Word</h3>
+            <span id="previewRingkasanBobot" class="text-xs font-semibold text-[#0B7C86]"></span>
+          </div>
           <div id="previewSoalContainer" class="space-y-4 max-h-[650px] overflow-y-auto pr-1">
             <p class="text-sm text-slate-400 italic">Pilih file .docx di sebelah kiri untuk melihat pratinjau.</p>
           </div>
@@ -238,7 +250,7 @@
           <thead class="bg-[#022050] text-white">
             <tr>
               <th class="px-2 py-2 w-8"><input type="checkbox" onchange="document.querySelectorAll('.cekSoal').forEach(c => c.checked = this.checked)" /></th>
-              <th class="px-2 py-2">No</th><th class="px-2 py-2">Tipe</th><th class="px-3 py-2 text-left">Pertanyaan</th><th class="px-2 py-2">Kunci</th>
+              <th class="px-2 py-2">No</th><th class="px-2 py-2">Kelas</th><th class="px-2 py-2">Tipe</th><th class="px-3 py-2 text-left">Pertanyaan</th><th class="px-2 py-2">Kunci</th><th class="px-2 py-2">Skor Maks</th>
             </tr>
           </thead>
           <tbody id="bankTbody"></tbody>
@@ -250,6 +262,7 @@
     <section id="tabPengaturan" class="tab-panel hidden">
       <div class="bg-white max-w-2xl rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
         <h3 class="font-bold text-base text-[#022050]">Konfigurasi Kelas, Token & Bobot Penilaian</h3>
+        <p class="text-xs text-slate-500">Bobot akan disesuaikan secara proporsional otomatis sesuai jenis soal yang ada pada paket (misalnya jika hanya PG dan Essay, bobot Isian diabaikan dan total nilai akhir tetap skala 100).</p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="md:col-span-2">
             <label class="block text-xs font-bold text-slate-600 mb-1">Daftar Kelas (pisahkan dengan koma)</label>
@@ -257,10 +270,11 @@
           </div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">Token Masuk Siswa</label><input type="text" id="cfgToken" class="w-full px-3 py-2 border rounded-lg font-mono font-bold uppercase" /></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">Paket Soal Aktif</label><input type="text" id="cfgPaket" class="w-full px-3 py-2 border rounded-lg font-mono font-bold" /></div>
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Bobot Maksimal PG</label><input type="number" id="cfgBobotPG" class="w-full px-3 py-2 border rounded-lg font-bold" /></div>
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Bobot Maksimal Isian</label><input type="number" id="cfgBobotIsian" class="w-full px-3 py-2 border rounded-lg font-bold" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Bobot Pilihan Ganda</label><input type="number" id="cfgBobotPG" class="w-full px-3 py-2 border rounded-lg font-bold" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Bobot Isian Singkat</label><input type="number" id="cfgBobotIsian" class="w-full px-3 py-2 border rounded-lg font-bold" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Bobot Essay / Uraian</label><input type="number" id="cfgBobotEssay" class="w-full px-3 py-2 border rounded-lg font-bold" /></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">Durasi Ujian (Menit)</label><input type="number" id="cfgDurasi" class="w-full px-3 py-2 border rounded-lg font-bold" /></div>
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Batas Maksimal Pelanggaran</label><input type="number" id="cfgMaxCurang" class="w-full px-3 py-2 border rounded-lg font-bold" /></div>
+          <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">Batas Maksimal Pelanggaran</label><input type="number" id="cfgMaxCurang" class="w-full px-3 py-2 border rounded-lg font-bold" /></div>
         </div>
         <button onclick="simpanPengaturanServer()" class="px-5 py-2.5 rounded-xl bg-[#022050] hover:bg-[#0B7C86] text-white font-bold text-sm">
           <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pengaturan
@@ -268,7 +282,7 @@
       </div>
     </section>
 
-    <!-- TAB AKUN (admin) -->
+    <!-- TAB AKUN -->
     <section id="tabAkun" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-3">
         <h3 class="font-bold text-base text-[#022050]">Tambah Akun Guru</h3>
@@ -322,7 +336,7 @@
     const KUNCI_LOGIN = "login_guru_v2";
     const $ = id => document.getElementById(id);
 
-    let akun = null; // {auth, username, nama, peran, wajibGanti}
+    let akun = null;
     let dashboardState = { pengaturan: {}, bankSoal: [], hasilUjian: [] };
     let parsedSoalList = [];
     let currentMatriksCache = null;
@@ -342,7 +356,6 @@
       }).then(r => r.json());
       return res;
     }
-    // Panggilan guru: otomatis menyertakan token login & menangani sesi habis
     async function rpc(action, data) {
       if (!akun) throw new Error("Belum login");
       const res = await panggil(Object.assign({ action, auth: akun.auth }, data || {}));
@@ -404,7 +417,7 @@
       if (!tersimpan || !tersimpan.auth) return;
       akun = tersimpan;
       try {
-        const res = await panggil({ action: "getDashboardGuru", auth: akun.auth, paket: "__tidak_ada__" }); // cek sesi masih berlaku
+        const res = await panggil({ action: "getDashboardGuru", auth: akun.auth, paket: "__tidak_ada__" });
         if (res.kode === "AUTH") { tampilkanLogin(); return; }
       } catch (e) { tampilkanLogin(); return; }
       masuk(akun);
@@ -474,8 +487,9 @@
       $("cfgKelas").value = cfg.DAFTAR_KELAS || "";
       $("cfgToken").value = cfg.TOKEN_UJIAN || "";
       $("cfgPaket").value = cfg.PAKET_AKTIF || "";
-      $("cfgBobotPG").value = cfg.BOBOT_PG ?? 50;
-      $("cfgBobotIsian").value = cfg.BOBOT_ISIAN ?? 50;
+      $("cfgBobotPG").value = cfg.BOBOT_PG ?? 40;
+      $("cfgBobotIsian").value = cfg.BOBOT_ISIAN ?? 30;
+      $("cfgBobotEssay").value = cfg.BOBOT_ESSAY ?? 30;
       $("cfgDurasi").value = cfg.DURASI_MENIT || 75;
       $("cfgMaxCurang").value = cfg.MAX_CURANG || 5;
     }
@@ -484,12 +498,20 @@
       const kelasSet = new Set();
       String(dashboardState.pengaturan.DAFTAR_KELAS || "").split(",").forEach(k => { if (k.trim()) kelasSet.add(k.trim()); });
       (dashboardState.hasilUjian || []).forEach(item => { if (item.data[2]) kelasSet.add(String(item.data[2]).trim()); });
+      (dashboardState.bankSoal || []).forEach(r => { if (r[13] && r[13] !== "ALL") kelasSet.add(String(r[13]).trim()); });
+
       const sel = $("filterKelasSelect");
+      const upSel = $("uploadKelasSelect");
       const cur = sel.value;
+      const upCur = upSel.value;
       const arr = Array.from(kelasSet);
-      sel.innerHTML = '<option value="ALL">Semua Kelas</option>' +
+
+      const optionsHTML = '<option value="ALL">Semua Kelas</option>' +
         arr.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join("");
+      sel.innerHTML = optionsHTML;
+      upSel.innerHTML = optionsHTML;
       if (arr.includes(cur)) sel.value = cur;
+      if (arr.includes(upCur)) upSel.value = upCur;
     }
 
     async function simpanPengaturanServer() {
@@ -499,6 +521,7 @@
         PAKET_AKTIF: $("cfgPaket").value.trim(),
         BOBOT_PG: Number($("cfgBobotPG").value),
         BOBOT_ISIAN: Number($("cfgBobotIsian").value),
+        BOBOT_ESSAY: Number($("cfgBobotEssay").value),
         DURASI_MENIT: Number($("cfgDurasi").value),
         MAX_CURANG: Number($("cfgMaxCurang").value)
       };
@@ -514,22 +537,38 @@
       return (dashboardState.hasilUjian || []).filter(item => f === "ALL" || String(item.data[2]).trim() === f);
     }
 
+    function getFilteredBank() {
+      const f = $("filterKelasSelect").value;
+      return (dashboardState.bankSoal || []).filter(r => {
+        const k = String(r[13] || "ALL").trim();
+        return f === "ALL" || k === "ALL" || k === f;
+      });
+    }
+
     function parseJson(s, cadangan) { try { return JSON.parse(s || "") || cadangan; } catch (e) { return cadangan; } }
 
     function hitungMatriksData() {
-      const bank = dashboardState.bankSoal || [];
+      const bank = getFilteredBank();
       const soalPG = bank.filter(r => String(r[2]).trim().toUpperCase() === "PG");
       const soalIsian = bank.filter(r => String(r[2]).trim().toUpperCase() === "ISIAN");
+      const soalEssay = bank.filter(r => String(r[2]).trim().toUpperCase() === "ESSAY");
       const hasilList = getFilteredHasil();
       const nSiswa = hasilList.length;
 
       const siswaRows = hasilList.map((item, idx) => {
         const r = item.data;
+        // Kompatibel dengan format kolom lama (12 kolom) maupun baru (13 kolom dengan Skor_Essay)
+        const hasEssayCol = r.length >= 13;
         return {
           no: idx + 1, sheetRow: item.sheetRow, nama: String(r[1]), kelas: String(r[2]),
-          skorPG: Number(r[4]) || 0, skorIsian: Number(r[5]) || 0, nilaiAkhir: Number(r[6]) || 0,
-          pelanggaran: Number(r[7]) || 0, logCurang: parseJson(r[8], []), jawaban: parseJson(r[10], {}),
-          skorButir: parseJson(r[11], {})
+          skorPG: Number(r[4]) || 0,
+          skorIsian: Number(r[5]) || 0,
+          skorEssay: hasEssayCol ? (Number(r[6]) || 0) : 0,
+          nilaiAkhir: Number(hasEssayCol ? r[7] : r[6]) || 0,
+          pelanggaran: Number(hasEssayCol ? r[8] : r[7]) || 0,
+          logCurang: parseJson(hasEssayCol ? r[9] : r[8], []),
+          jawaban: parseJson(hasEssayCol ? r[11] : r[10], {}),
+          skorButir: parseJson(hasEssayCol ? r[12] : r[11], {})
         };
       });
 
@@ -543,9 +582,9 @@
         return { id, label: String(s[3]), benar, salah: nSiswa - benar, persen: nSiswa ? Math.round(tk * 100) : 0, tk, kategori: kategori(tk) };
       });
 
-      const statsIsian = soalIsian.map(s => {
+      const hitungStatSubjektif = (daftar, defSkor) => daftar.map(s => {
         const id = String(s[0]);
-        const skorMaks = Number(s[12]) || 5;
+        const skorMaks = Number(s[12]) || defSkor;
         const batas = Math.ceil(skorMaks * 0.6);
         let benar = 0, sum = 0;
         siswaRows.forEach(sw => { const v = Number(sw.skorButir[id]) || 0; sum += v; if (v >= batas) benar++; });
@@ -553,9 +592,12 @@
         return { id, label: String(s[3]), skorMaks, benar, salah: nSiswa - benar, persen: nSiswa ? Math.round((benar / nSiswa) * 100) : 0, tk, kategori: kategori(tk) };
       });
 
+      const statsIsian = hitungStatSubjektif(soalIsian, 5);
+      const statsEssay = hitungStatSubjektif(soalEssay, 10);
+
       const nilaiArr = siswaRows.map(s => s.nilaiAkhir);
       return {
-        soalPG, soalIsian, siswaRows, statsPG, statsIsian,
+        soalPG, soalIsian, soalEssay, siswaRows, statsPG, statsIsian, statsEssay,
         rataRata: nSiswa ? nilaiArr.reduce((a, b) => a + b, 0) / nSiswa : 0,
         tertinggi: nSiswa ? Math.max(...nilaiArr) : 0,
         terendah: nSiswa ? Math.min(...nilaiArr) : 0
@@ -580,15 +622,18 @@
           <th rowspan="2" class="border border-slate-400 px-2 py-2">KELAS</th>
           ${m.soalPG.length ? `<th colspan="${m.soalPG.length}" class="border border-slate-400 px-2 py-1.5">PILIHAN GANDA (1 = benar, 0 = salah)</th>` : ""}
           ${m.soalIsian.length ? `<th colspan="${m.soalIsian.length}" class="border border-slate-400 px-2 py-1.5">ISIAN SINGKAT (skor)</th>` : ""}
+          ${m.soalEssay.length ? `<th colspan="${m.soalEssay.length}" class="border border-slate-400 px-2 py-1.5 bg-indigo-900">ESSAY (skor)</th>` : ""}
           <th rowspan="2" class="border border-slate-400 px-2 py-2 bg-[#0B7C86]">NILAI AKHIR</th>
           <th rowspan="2" class="border border-slate-400 px-2 py-2">Skor PG</th>
           <th rowspan="2" class="border border-slate-400 px-2 py-2">Skor Isian</th>
+          <th rowspan="2" class="border border-slate-400 px-2 py-2">Skor Essay</th>
           <th rowspan="2" class="border border-slate-400 px-2 py-2">Log</th>
           <th rowspan="2" class="border border-slate-400 px-2 py-2">Hapus</th>
         </tr>
         <tr class="bg-[#022050] text-white text-center font-bold">
           ${m.soalPG.map((s, i) => `<th class="border border-slate-400 px-2 py-1">${escapeHtml(s[3] || (i + 1))}</th>`).join("")}
           ${m.soalIsian.map((s, i) => `<th class="border border-slate-400 px-2 py-1">${escapeHtml(s[3] || (i + 1))}</th>`).join("")}
+          ${m.soalEssay.map((s, i) => `<th class="border border-slate-400 px-2 py-1 bg-indigo-900">${escapeHtml(s[3] || (i + 1))}</th>`).join("")}
         </tr>`;
 
       let html;
@@ -600,9 +645,11 @@
             <td class="border border-slate-300 px-2 py-1.5 font-semibold">${escapeHtml(sw.kelas)}</td>
             ${m.soalPG.map(s => `<td class="border border-slate-300 px-2 py-1.5">${sw.skorButir[s[0]] ?? 0}</td>`).join("")}
             ${m.soalIsian.map(s => `<td class="border border-slate-300 px-2 py-1.5 text-blue-700 font-semibold">${sw.skorButir[s[0]] ?? 0}</td>`).join("")}
+            ${m.soalEssay.map(s => `<td class="border border-slate-300 px-2 py-1.5 text-indigo-700 font-semibold">${sw.skorButir[s[0]] ?? 0}</td>`).join("")}
             <td class="border border-slate-300 px-2 py-1.5 font-bold ${sw.nilaiAkhir >= kktp ? "text-emerald-700 bg-emerald-50/50" : "text-red-600 bg-red-50/50"}">${sw.nilaiAkhir}</td>
             <td class="border border-slate-300 px-2 py-1.5">${sw.skorPG}</td>
             <td class="border border-slate-300 px-2 py-1.5">${sw.skorIsian}</td>
+            <td class="border border-slate-300 px-2 py-1.5">${sw.skorEssay}</td>
             <td class="border border-slate-300 px-2 py-1.5">
               <button onclick="lihatLogByIndex(${idx})" class="px-1.5 py-0.5 rounded text-[11px] font-bold ${sw.pelanggaran > 0 ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-500"}">${sw.pelanggaran}x</button>
             </td>
@@ -611,12 +658,12 @@
             </td>
           </tr>`).join("");
 
-        const all = [...m.statsPG, ...m.statsIsian];
+        const all = [...m.statsPG, ...m.statsIsian, ...m.statsEssay];
         const baris = (judul, fn, bg) => `
           <tr class="${bg} font-semibold text-center">
             <td colspan="3" class="border border-slate-300 px-3 py-1.5 text-left">${judul}</td>
             ${all.map(st => `<td class="border border-slate-300 px-2 py-1.5">${fn(st)}</td>`).join("")}
-            <td colspan="5" class="border border-slate-300 bg-slate-50"></td>
+            <td colspan="6" class="border border-slate-300 bg-slate-50"></td>
           </tr>`;
         html += baris("Jumlah Benar", st => st.benar, "bg-slate-100")
           + baris("Jumlah Salah", st => st.salah, "bg-slate-50")
@@ -624,36 +671,41 @@
           + baris("Tingkat Kesukaran", st => st.tk.toFixed(2).replace(".", ","), "bg-slate-50")
           + baris("Kategori Kesukaran", st => `<span class="${st.kategori === "Sukar" ? "text-red-600" : ""}">${st.kategori}</span>`, "bg-slate-100");
       } else {
-        html = `<tr><td colspan="20" class="p-6 text-center text-slate-400 italic">Belum ada data siswa pada filter kelas/paket ini.</td></tr>`;
+        html = `<tr><td colspan="25" class="p-6 text-center text-slate-400 italic">Belum ada data siswa pada filter kelas/paket ini.</td></tr>`;
       }
       $("matriksTbody").innerHTML = html;
       renderPanelKoreksiIsian(m);
     }
 
-    /* ============ KOREKSI ISIAN ============ */
+    /* ============ KOREKSI ISIAN & ESSAY ============ */
     function renderPanelKoreksiIsian(m) {
       const c = $("containerKoreksiIsian");
-      if (!m.soalIsian.length) { c.innerHTML = '<div class="bg-white p-6 rounded-xl border text-sm text-slate-500">Paket soal ini tidak memiliki soal Isian Singkat.</div>'; return; }
+      const soalSubjektif = [...m.soalIsian, ...m.soalEssay];
+      if (!soalSubjektif.length) { c.innerHTML = '<div class="bg-white p-6 rounded-xl border text-sm text-slate-500">Paket soal ini tidak memiliki soal Isian Singkat maupun Essay.</div>'; return; }
       if (!m.siswaRows.length) { c.innerHTML = '<div class="bg-white p-6 rounded-xl border text-sm text-slate-500">Belum ada jawaban siswa yang masuk.</div>'; return; }
 
       c.innerHTML = m.siswaRows.map((sw, sIdx) => {
-        const items = m.soalIsian.map((q, qIdx) => {
+        const items = soalSubjektif.map((q, qIdx) => {
           const qId = String(q[0]);
-          const maks = Number(q[12]) || 5;
-          const kunci = String(q[11] || "") || "(Manual)";
+          const tipe = String(q[2]).trim().toUpperCase();
+          const isEssay = tipe === "ESSAY";
+          const maks = Number(q[12]) || (isEssay ? 10 : 5);
+          const kunci = String(q[11] || "") || "(Koreksi Manual)";
           const jwb = sw.jawaban[qId] || "-";
           const skor = Number(sw.skorButir[qId] ?? 0);
           const btns = Array.from({ length: maks + 1 }, (_, v) => `
             <button type="button" onclick="ubahSkorIsianLokal(${sIdx}, ${qIdx}, ${v})" id="btnScore_${sIdx}_${qIdx}_${v}"
               class="w-7 h-7 rounded font-bold text-xs border ${skor === v ? "bg-[#022050] text-white border-[#022050]" : "bg-white text-slate-700 hover:bg-slate-100"}">${v}</button>`).join("");
           return `
-            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-              <div class="space-y-0.5">
-                <span class="font-bold text-[#022050]">Isian No. ${escapeHtml(q[3])}</span>
-                <span class="text-slate-500 ml-2">Kunci: <b class="text-emerald-700">${escapeHtml(kunci)}</b> • Maks ${maks}</span>
-                <p class="text-sm font-semibold text-slate-800">Jawaban Siswa: <span class="text-blue-700">${escapeHtml(jwb)}</span></p>
+            <div class="flex flex-col justify-between gap-2 p-3 rounded-lg ${isEssay ? "bg-indigo-50/50 border-indigo-200 md:col-span-2" : "bg-slate-50 border-slate-200"} border text-xs">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-white font-bold ${isEssay ? "bg-indigo-700" : "bg-[#0B7C86]"}">${isEssay ? "ESSAY" : "ISIAN"} No. ${escapeHtml(q[3])}</span>
+                  <span class="text-slate-500">Acuan/Kunci: <b class="text-emerald-700">${escapeHtml(kunci)}</b> • Maks ${maks}</span>
+                </div>
+                <p class="text-sm font-semibold text-slate-800 whitespace-pre-wrap bg-white p-2 rounded border border-slate-200 mt-1"><span class="text-blue-700">${escapeHtml(jwb)}</span></p>
               </div>
-              <div class="flex flex-wrap items-center gap-1">${btns}</div>
+              <div class="flex flex-wrap items-center gap-1 pt-1">${btns}</div>
             </div>`;
         }).join("");
         return `
@@ -662,7 +714,7 @@
               <div><span class="font-bold text-sm text-[#022050]">${escapeHtml(sw.nama)}</span>
                 <span class="ml-2 px-2 py-0.5 rounded bg-slate-100 text-xs font-bold">Kelas ${escapeHtml(sw.kelas)}</span></div>
               <button onclick="simpanKoreksiSiswaKeServer(${sIdx})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Skor Isian</button>
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Skor</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${items}</div>
           </div>`;
@@ -671,10 +723,12 @@
 
     function ubahSkorIsianLokal(sIdx, qIdx, nilai) {
       if (!currentMatriksCache) return;
+      const soalSubjektif = [...currentMatriksCache.soalIsian, ...currentMatriksCache.soalEssay];
       const sw = currentMatriksCache.siswaRows[sIdx];
-      const q = currentMatriksCache.soalIsian[qIdx];
+      const q = soalSubjektif[qIdx];
       const qId = String(q[0]);
-      const maks = Number(q[12]) || 5;
+      const isEssay = String(q[2]).trim().toUpperCase() === "ESSAY";
+      const maks = Number(q[12]) || (isEssay ? 10 : 5);
       if (!koreksiBuffer[sw.sheetRow]) koreksiBuffer[sw.sheetRow] = Object.assign({}, sw.skorButir);
       koreksiBuffer[sw.sheetRow][qId] = nilai;
       for (let v = 0; v <= maks; v++) {
@@ -767,16 +821,23 @@
       return (d.querySelector("img") ? "[gambar] " : "") + (t.length > 110 ? t.slice(0, 110) + "…" : t);
     }
     function renderBank() {
-      const bank = dashboardState.bankSoal || [];
-      $("bankTbody").innerHTML = bank.length ? bank.map(r => `
+      const bank = getFilteredBank();
+      $("bankTbody").innerHTML = bank.length ? bank.map(r => {
+        const tipe = String(r[2]).toUpperCase();
+        const badgeColor = tipe === "ESSAY" ? "bg-indigo-700" : (tipe === "ISIAN" ? "bg-[#0B7C86]" : "bg-[#022050]");
+        const kelasLabel = (!r[13] || r[13] === "ALL") ? "Semua" : `Kls ${r[13]}`;
+        return `
         <tr class="border-b hover:bg-slate-50">
           <td class="px-2 py-1.5 text-center"><input type="checkbox" class="cekSoal" value="${escapeHtml(r[0])}" /></td>
           <td class="px-2 py-1.5 text-center">${escapeHtml(r[3])}</td>
-          <td class="px-2 py-1.5 text-center"><span class="px-2 py-0.5 rounded text-white font-bold ${String(r[2]).toUpperCase() === "ISIAN" ? "bg-[#0B7C86]" : "bg-[#022050]"}">${escapeHtml(r[2])}</span></td>
+          <td class="px-2 py-1.5 text-center font-semibold text-slate-600">${escapeHtml(kelasLabel)}</td>
+          <td class="px-2 py-1.5 text-center"><span class="px-2 py-0.5 rounded text-white font-bold ${badgeColor}">${escapeHtml(tipe)}</span></td>
           <td class="px-3 py-1.5">${escapeHtml(teksPolos(r[6]))}</td>
           <td class="px-2 py-1.5 text-center font-bold text-emerald-700">${escapeHtml(r[11] || "-")}</td>
-        </tr>`).join("")
-        : '<tr><td colspan="5" class="p-6 text-center text-slate-400 italic">Belum ada soal pada paket ini.</td></tr>';
+          <td class="px-2 py-1.5 text-center font-semibold">${escapeHtml(r[12] || 1)}</td>
+        </tr>`;
+      }).join("")
+        : '<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">Belum ada soal pada paket/kelas ini.</td></tr>';
     }
     async function hapusSoalTerpilih() {
       const ids = Array.from(document.querySelectorAll(".cekSoal:checked")).map(c => c.value);
@@ -788,7 +849,7 @@
       muatDataDashboard();
     }
 
-    /* ============ AKUN GURU (admin) ============ */
+    /* ============ AKUN GURU ============ */
     async function muatAkun() {
       const res = await aman(() => rpc("daftarGuru"));
       if (!res) return;
@@ -842,14 +903,17 @@
       const paketLabel = $("filterPaketInput").value;
       const ws = wb.addWorksheet(`Analisis_${kelasLabel}`.replace(/[\\\/?*\[\]:]/g, "_").slice(0, 31));
 
-      const totalPG = m.soalPG.length, totalIsian = m.soalIsian.length;
+      const totalPG = m.soalPG.length, totalIsian = m.soalIsian.length, totalEssay = m.soalEssay.length;
       const colStartPG = 4;
       const colEndPG = colStartPG + totalPG - 1;
       const colStartIsian = colEndPG + 1;
       const colEndIsian = colStartIsian + totalIsian - 1;
-      const colNilaiAkhir = colEndIsian + 1;
+      const colStartEssay = colEndIsian + 1;
+      const colEndEssay = colStartEssay + totalEssay - 1;
+      const colNilaiAkhir = colEndEssay + 1;
       const colSkorPG = colNilaiAkhir + 1;
       const colSkorIsian = colSkorPG + 1;
+      const colSkorEssay = colSkorIsian + 1;
 
       const navyFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF022050" } };
       const whiteBold = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
@@ -868,10 +932,15 @@
         if (totalIsian > 1) ws.mergeCells(1, colStartIsian, 1, colEndIsian);
         m.soalIsian.forEach((s, i) => { ws.getCell(2, colStartIsian + i).value = Number(s[3]) || s[3] || (i + 1); });
       }
-      [[colNilaiAkhir, "NILAI AKHIR"], [colSkorPG, "Skor PG"], [colSkorIsian, "Skor Isian"]].forEach(([c, t]) => {
+      if (totalEssay) {
+        ws.getCell(1, colStartEssay).value = "BUTIR SOAL ESSAY (skor)";
+        if (totalEssay > 1) ws.mergeCells(1, colStartEssay, 1, colEndEssay);
+        m.soalEssay.forEach((s, i) => { ws.getCell(2, colStartEssay + i).value = Number(s[3]) || s[3] || (i + 1); });
+      }
+      [[colNilaiAkhir, "NILAI AKHIR"], [colSkorPG, "Skor PG"], [colSkorIsian, "Skor Isian"], [colSkorEssay, "Skor Essay"]].forEach(([c, t]) => {
         ws.getCell(1, c).value = t; ws.mergeCells(1, c, 2, c);
       });
-      for (let r = 1; r <= 2; r++) for (let c = 1; c <= colSkorIsian; c++) {
+      for (let r = 1; r <= 2; r++) for (let c = 1; c <= colSkorEssay; c++) {
         const cell = ws.getCell(r, c);
         cell.fill = navyFill; cell.font = whiteBold; cell.border = thin;
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
@@ -888,10 +957,16 @@
           cell.value = Number(sw.skorButir[s[0]] ?? 0);
           cell.font = { name: "Calibri", size: 10, color: { argb: "FF0000FF" } };
         });
+        m.soalEssay.forEach((s, i) => {
+          const cell = ws.getCell(r, colStartEssay + i);
+          cell.value = Number(sw.skorButir[s[0]] ?? 0);
+          cell.font = { name: "Calibri", size: 10, color: { argb: "FF4338CA" } };
+        });
         ws.getCell(r, colNilaiAkhir).value = sw.nilaiAkhir;
         ws.getCell(r, colSkorPG).value = sw.skorPG;
         ws.getCell(r, colSkorIsian).value = sw.skorIsian;
-        for (let c = 1; c <= colSkorIsian; c++) {
+        ws.getCell(r, colSkorEssay).value = sw.skorEssay;
+        for (let c = 1; c <= colSkorEssay; c++) {
           const cell = ws.getCell(r, c);
           cell.border = thin;
           cell.alignment = { horizontal: c === 2 ? "left" : "center", vertical: "middle" };
@@ -899,7 +974,7 @@
       });
 
       const startSummary = 3 + m.siswaRows.length + 1;
-      const all = [...m.statsPG, ...m.statsIsian];
+      const all = [...m.statsPG, ...m.statsIsian, ...m.statsEssay];
       [["Jumlah Benar", "benar"], ["Jumlah Salah", "salah"], ["Persentase Benar", "persen"], ["Tingkat Kesukaran", "tk"], ["Kategori Kesukaran", "kategori"]]
         .forEach(([title, key], sIdx) => {
           const r = startSummary + sIdx;
@@ -922,8 +997,8 @@
       });
 
       ws.getColumn(1).width = 5; ws.getColumn(2).width = 28; ws.getColumn(3).width = 8;
-      for (let c = 4; c <= colSkorIsian; c++) ws.getColumn(c).width = 6;
-      ws.getColumn(colNilaiAkhir).width = 11; ws.getColumn(colSkorPG).width = 9; ws.getColumn(colSkorIsian).width = 10;
+      for (let c = 4; c <= colSkorEssay; c++) ws.getColumn(c).width = 6;
+      ws.getColumn(colNilaiAkhir).width = 11; ws.getColumn(colSkorPG).width = 9; ws.getColumn(colSkorIsian).width = 10; ws.getColumn(colSkorEssay).width = 10;
 
       const buffer = await wb.xlsx.writeBuffer();
       const link = document.createElement("a");
@@ -932,7 +1007,7 @@
       link.click();
     }
 
-    /* ============ PARSER WORD ============ */
+    /* ============ PARSER WORD (PG, ISIAN & ESSAY) ============ */
     function salinFormatWord() {
       navigator.clipboard.writeText($("contohFormatText").textContent)
         .then(() => alert("Contoh format berhasil disalin!"))
@@ -967,7 +1042,7 @@
           const canvas = document.createElement("canvas");
           canvas.width = img.width * scale; canvas.height = img.height * scale;
           const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); // PNG transparan tidak jadi hitam
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL("image/jpeg", quality));
         };
@@ -983,12 +1058,17 @@
     function ekstrakSoalDariHTML(htmlString) {
       const doc = new DOMParser().parseFromString(htmlString, "text/html");
       const list = [];
-      const kosong = () => ({ tipe: "", noLabel: "", kodeTP: "UMUM", deskripsiTP: "Evaluasi Umum", pertanyaanHTML: "", opsiA: "", opsiB: "", opsiC: "", opsiD: "", kunci: "", skorMaks: 5 });
+      const kosong = () => ({
+        tipe: "", noLabel: "", kodeTP: "UMUM", deskripsiTP: "Evaluasi Umum",
+        pertanyaanHTML: "", opsiA: "", opsiB: "", opsiC: "", opsiD: "",
+        kunci: "", skorMaks: null
+      });
       let cur = kosong(), mode = "";
 
       function simpan() {
         if (cur.pertanyaanHTML.trim()) {
           if (!cur.tipe) cur.tipe = (cur.opsiA.trim() || cur.opsiB.trim() || cur.opsiC.trim() || cur.opsiD.trim()) ? "PG" : "ISIAN";
+          if (!cur.skorMaks) cur.skorMaks = cur.tipe === "ESSAY" ? 10 : (cur.tipe === "ISIAN" ? 5 : 1);
           list.push(cur);
         }
         cur = kosong(); mode = "";
@@ -999,16 +1079,35 @@
         const inner = el.innerHTML.trim();
         if (text.startsWith("===")) { simpan(); return; }
 
-        if (/^\[TIPE\]/i.test(text)) { if (cur.pertanyaanHTML.trim()) simpan(); cur.tipe = text.replace(/^\[TIPE\]\s*/i, "").trim().toUpperCase(); }
+        if (/^\[TIPE\]/i.test(text)) {
+          if (cur.pertanyaanHTML.trim()) simpan();
+          const rawTipe = text.replace(/^\[TIPE\]\s*/i, "").trim().toUpperCase();
+          cur.tipe = rawTipe === "URAIAN" ? "ESSAY" : rawTipe;
+        }
         else if (/^\[NO\]/i.test(text)) cur.noLabel = text.replace(/^\[NO\]\s*/i, "").trim();
-        else if (/^\[ISIAN\]/i.test(text)) { if (cur.pertanyaanHTML.trim()) simpan(); cur.tipe = "ISIAN"; cur.pertanyaanHTML = hapusTagPrefixHTML(inner, "ISIAN"); mode = "SOAL"; }
-        else if (/^\[SOAL\]/i.test(text)) { if (cur.pertanyaanHTML.trim()) simpan(); cur.pertanyaanHTML = hapusTagPrefixHTML(inner, "SOAL"); mode = "SOAL"; }
+        else if (/^\[(ESSAY|URAIAN)\]/i.test(text)) {
+          if (cur.pertanyaanHTML.trim()) simpan();
+          cur.tipe = "ESSAY";
+          cur.pertanyaanHTML = hapusTagPrefixHTML(inner, "(?:ESSAY|URAIAN)");
+          mode = "SOAL";
+        }
+        else if (/^\[ISIAN\]/i.test(text)) {
+          if (cur.pertanyaanHTML.trim()) simpan();
+          cur.tipe = "ISIAN";
+          cur.pertanyaanHTML = hapusTagPrefixHTML(inner, "ISIAN");
+          mode = "SOAL";
+        }
+        else if (/^\[SOAL\]/i.test(text)) {
+          if (cur.pertanyaanHTML.trim()) simpan();
+          cur.pertanyaanHTML = hapusTagPrefixHTML(inner, "SOAL");
+          mode = "SOAL";
+        }
         else if (/^\[A\]/i.test(text)) { cur.opsiA = hapusTagPrefixHTML(inner, "A"); mode = "A"; }
         else if (/^\[B\]/i.test(text)) { cur.opsiB = hapusTagPrefixHTML(inner, "B"); mode = "B"; }
         else if (/^\[C\]/i.test(text)) { cur.opsiC = hapusTagPrefixHTML(inner, "C"); mode = "C"; }
         else if (/^\[D\]/i.test(text)) { cur.opsiD = hapusTagPrefixHTML(inner, "D"); mode = "D"; }
         else if (/^\[KUNCI\]/i.test(text)) { cur.kunci = text.replace(/^\[KUNCI\]\s*/i, "").trim(); mode = "KUNCI"; }
-        else if (/^\[SKOR_MAKS\]/i.test(text)) cur.skorMaks = Number(text.replace(/^\[SKOR_MAKS\]\s*/i, "").trim()) || 5;
+        else if (/^\[SKOR_MAKS\]/i.test(text)) cur.skorMaks = Number(text.replace(/^\[SKOR_MAKS\]\s*/i, "").trim()) || null;
         else {
           const wrapped = el.tagName.toLowerCase() === "table" ? el.outerHTML : `<p>${inner}</p>`;
           if (mode === "SOAL") cur.pertanyaanHTML += wrapped;
@@ -1020,9 +1119,10 @@
       });
       simpan();
 
-      let pg = 0, isian = 0;
+      let pg = 0, isian = 0, essay = 0;
       list.forEach(it => {
-        if (it.tipe === "ISIAN") { isian++; if (!it.noLabel) it.noLabel = String(isian); }
+        if (it.tipe === "ESSAY") { essay++; if (!it.noLabel) it.noLabel = String(essay); }
+        else if (it.tipe === "ISIAN") { isian++; if (!it.noLabel) it.noLabel = String(isian); }
         else { pg++; if (!it.noLabel) it.noLabel = String(pg); }
       });
       return list;
@@ -1030,37 +1130,55 @@
 
     function renderPreviewWord(list) {
       const c = $("previewSoalContainer");
-      if (!list.length) { c.innerHTML = '<p class="text-sm text-red-600 font-semibold">Tidak ditemukan soal yang sesuai format penanda.</p>'; return; }
-      c.innerHTML = list.map(s => `
+      const infoBobot = $("previewRingkasanBobot");
+      if (!list.length) {
+        c.innerHTML = '<p class="text-sm text-red-600 font-semibold">Tidak ditemukan soal yang sesuai format penanda.</p>';
+        infoBobot.textContent = "";
+        return;
+      }
+
+      const jPG = list.filter(s => s.tipe === "PG").length;
+      const jIsian = list.filter(s => s.tipe === "ISIAN").length;
+      const jEssay = list.filter(s => s.tipe === "ESSAY").length;
+      infoBobot.textContent = `Terdeteksi: ${jPG} PG • ${jIsian} Isian • ${jEssay} Essay (Skor otomatis skala 100)`;
+
+      c.innerHTML = list.map(s => {
+        const badgeClass = s.tipe === "ESSAY" ? "bg-indigo-700" : (s.tipe === "ISIAN" ? "bg-[#0B7C86]" : "bg-[#022050]");
+        const badgeLabel = s.tipe === "ESSAY" ? "ESSAY / URAIAN" : (s.tipe === "ISIAN" ? "ISIAN SINGKAT" : "PILIHAN GANDA");
+        return `
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded font-bold text-white ${s.tipe === "ISIAN" ? "bg-[#0B7C86]" : "bg-[#022050]"}">${s.tipe === "ISIAN" ? "ISIAN SINGKAT" : "PILIHAN GANDA"}</span>
+              <span class="px-2 py-0.5 rounded font-bold text-white ${badgeClass}">${badgeLabel}</span>
               <span class="font-bold text-slate-800">No. ${escapeHtml(s.noLabel)}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">Skor Maks: ${s.skorMaks}</span>
             </div>
             <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Kunci: ${escapeHtml(s.kunci || "(Koreksi Manual)")}</span>
           </div>
           <div class="preview-html text-sm text-slate-800 bg-white p-3 rounded-lg border">${s.pertanyaanHTML}</div>
-          ${s.tipe !== "ISIAN" ? `
+          ${s.tipe === "PG" ? `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs preview-html">
               <div class="p-2 rounded bg-white border"><b>A.</b> ${s.opsiA}</div>
               <div class="p-2 rounded bg-white border"><b>B.</b> ${s.opsiB}</div>
               <div class="p-2 rounded bg-white border"><b>C.</b> ${s.opsiC}</div>
               <div class="p-2 rounded bg-white border"><b>D.</b> ${s.opsiD}</div>
             </div>` : ""}
-        </div>`).join("");
+        </div>`;
+      }).join("");
       if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
     }
 
     async function kirimSoalKeServer() {
       const paket = $("uploadPaketNama").value.trim();
+      const kelas = $("uploadKelasSelect").value;
       const hapusLama = $("checkHapusLama").checked;
       const btn = $("btnSimpanBankSoal");
       if (!paket || !parsedSoalList.length) return;
-      if (hapusLama && !confirm(`Soal lama pada paket "${paket}" akan ditimpa. Lanjutkan?`)) return;
+      const labelKelas = kelas === "ALL" ? "Semua Kelas" : `Kelas ${kelas}`;
+      if (hapusLama && !confirm(`Soal lama pada paket "${paket}" (${labelKelas}) akan ditimpa. Lanjutkan?`)) return;
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-      const res = await aman(() => rpc("uploadSoal", { paket, hapusLama, soalList: parsedSoalList }));
+      const res = await aman(() => rpc("uploadSoal", { paket, kelas, hapusLama, soalList: parsedSoalList }));
       btn.disabled = false;
       btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Simpan ke Bank Soal (<span id="countParsed">${parsedSoalList.length}</span> Soal)`;
       if (!res) return;
