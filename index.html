@@ -36,6 +36,14 @@
         </div>
       </div>
 
+      <!-- TOMBOL LOGIN GURU (MUNCUL SEBELUM UJIAN DIMULAI) -->
+      <div id="guestNavControls" class="flex items-center gap-2">
+        <a href="admin.html" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-chalkboard-user text-[#ffd300]"></i>
+          <span>Login Guru</span>
+        </a>
+      </div>
+
       <!-- STATUS UJIAN AKTIF -->
       <div id="examTopBar" class="hidden flex items-center gap-2.5">
         <div id="badgePelanggaran" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-xs font-bold flex items-center gap-1.5">
@@ -361,6 +369,7 @@
 
     function masukLayarUjian() {
       $("loginSection").classList.add("hidden");
+      $("guestNavControls").classList.add("hidden");
       $("examSection").classList.remove("hidden");
       $("examTopBar").classList.remove("hidden");
 
